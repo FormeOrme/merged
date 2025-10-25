@@ -19,25 +19,25 @@ export function getImgUrl(oracleId) {
     )}/${oracleId}.jpg?${getCurrentWeekTimestamp()}`;
 }
 
-export function getCardSvg(images, hbs) {
-    if (!images) {
+export function getCardSvg(oracle, hbs) {
+    if (!oracle) {
         return "ERROR NO IMAGES";
     }
-    if (!Array.isArray(images)) {
-        images = [
+    if (!Array.isArray(oracle)) {
+        oracle = [
             {
-                card: images,
-                url: images.img_url,
+                card: oracle,
+                img_url: oracle.img_url,
             },
         ];
     }
-    if (images.length === 0) {
+    if (oracle.length === 0) {
         return "ERROR EMPTY IMAGES";
     }
     const zoom = 3;
     const widthPerCard = 63 * zoom;
     const heightPerCard = 88 * zoom;
-    const commanderCount = images.length;
+    const commanderCount = oracle.length;
 
     const verticalPadding = 9 * zoom;
     const heightPerImg = heightPerCard - (commanderCount - 1) * verticalPadding;
@@ -48,9 +48,9 @@ export function getCardSvg(images, hbs) {
 
     const borderRadius = 3 * zoom * ratio;
 
-    const imgList = images
-        .map(({ card, url }, index) => {
-            const escapedUrl = url.replace(/&/g, "&amp;").replace(/\?/g, "&quest;");
+    const imgList = oracle
+        .map(({ card, img_url }, index) => {
+            const escapedUrl = img_url.replace(/&/g, "&amp;").replace(/\?/g, "&quest;");
             const clipId = `clip-path-${commanderCount}-${
                 card ? card.card_id : "unknown"
             }-${index}`;
@@ -167,3 +167,14 @@ export function getColorSvg(colors, hbs) {
 export function eq(a, b) {
     return a === b;
 }
+
+export const SECTION_MAPPINGS = {
+    creature: "Creatures",
+    planeswalker: "Planeswalkers",
+    artifact: "Artifacts",
+    enchantment: "Enchantments",
+    battle: "Battles",
+    instant: "Instants",
+    sorcery: "Sorceries",
+    land: "Lands",
+};

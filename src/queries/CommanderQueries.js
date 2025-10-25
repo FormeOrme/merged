@@ -10,17 +10,18 @@ export default class CommanderQueries {
                 JOIN commander_groups cg
                     ON cg.deck_id = c.deck_id
                 GROUP BY o.card_id
-                ORDER BY o.name;
+                ORDER BY o.name
         `;
         return await database.all(query);
     }
 
-    static async getCommanderCount() {
+    static async getCommanderCount(rownum = 10) {
         const query = `
             SELECT commander_name, COUNT(*) as deck_count
                 FROM commander_groups
                 GROUP BY commander_name
-                ORDER BY deck_count DESC;
+                ORDER BY deck_count DESC
+                LIMIT ${rownum * 6}
         `;
         const result = await database.all(query);
         return result || [];

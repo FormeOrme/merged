@@ -1,6 +1,12 @@
 import sqlite3 from "sqlite3";
 import path from "path";
 import { fileURLToPath } from "url";
+import {
+    EXCLUDED_DECKS,
+    TOURNAMENT_LEVELS,
+    EXCLUDE_PLACEHOLDERS,
+    DATE_FROM,
+} from "../../config/database.config.js";
 
 // ES modules dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
@@ -221,18 +227,6 @@ class Database {
                 WHERE c.main > 0;
         `);
 
-        const EXCLUDED_DECKS = [686777, 714327, 691341];
-
-        //prettier-ignore
-        const LEVEL = [
-            "Professional", 
-            "Major", 
-            "Competitive", 
-            "Regular"
-        ].map((l) => l[0]);
-
-        const EXCLUDE_PLACEHOLDERS = ["%Rareless%"];
-
         await database.run(`CREATE TEMP VIEW IF NOT EXISTS
             commander_groups AS
                 SELECT 
@@ -255,9 +249,8 @@ class Database {
                 LEFT JOIN events e
                     ON d.event_id = e.event_id
                 WHERE 1=1
-                    -- exclude events before JULY 28, 2025
-                    AND e.date >= ${Math.floor(new Date("2025-07-25").getTime() / 1000)}
-                    AND e.level in (${LEVEL.map((l) => `'${l}'`).join(", ")})   
+                    AND e.date >= ${Math.floor(new Date(DATE_FROM).getTime() / 1000)}
+                    AND e.level in (${TOURNAMENT_LEVELS.map((l) => `'${l[0]}'`).join(", ")})   
                     ${EXCLUDED_DECKS.map((id) => `AND dc.deck_id != ${id}`).join(" ")}
                     ${EXCLUDE_PLACEHOLDERS.map((ph) => `AND e.name NOT LIKE '${ph}'`).join(" ")}
                 GROUP BY dc.deck_id;

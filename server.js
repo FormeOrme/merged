@@ -22,8 +22,8 @@ hbs.registerPartials(partialsPath);
 
 import { getCardSvg, getColorSvg, eq } from "./src/utils/hbs-helpers.js";
 
-hbs.registerHelper("getCardSvg", function (images) {
-    return getCardSvg(images, hbs);
+hbs.registerHelper("getCardSvg", function (oracle) {
+    return getCardSvg(oracle, hbs);
 });
 
 hbs.registerHelper("getColorSvg", function (color) {

@@ -1,4 +1,4 @@
-import { getImgUrl } from "./hbs-helpers.js";
+import { getImgUrl, SECTION_MAPPINGS } from "./hbs-helpers.js";
 import { titleFromCard } from "./strings.js";
 
 // prettier-ignore
@@ -35,15 +35,20 @@ export function groupCardsIntoSections(cards) {
         return acc;
     }, {});
 
-    return Object.values(grouped).sort((a, b) => {
-        const indexA = TYPE_ORDER.indexOf(a.type_name);
-        const indexB = TYPE_ORDER.indexOf(b.type_name);
+    return Object.values(grouped)
+        .sort((a, b) => {
+            const indexA = TYPE_ORDER.indexOf(a.type_name);
+            const indexB = TYPE_ORDER.indexOf(b.type_name);
 
-        if (indexA === -1) return 1;
-        if (indexB === -1) return -1;
+            if (indexA === -1) return 1;
+            if (indexB === -1) return -1;
 
-        return indexA - indexB;
-    });
+            return indexA - indexB;
+        })
+        .map((section) => ({
+            ...section,
+            type_name: SECTION_MAPPINGS[section.type_name] || section.type_name,
+        }));
 }
 
 export function prepareCommanders(list, count) {
@@ -54,15 +59,16 @@ export function prepareCommanders(list, count) {
             .map((id) => {
                 const details = cardDetailsMap.get(id);
                 if (!details) return null;
-                const url = getImgUrl(details.img_id);
-                return { details, url };
+                const img_url = getImgUrl(details.img_id);
+                return { details, img_url };
             })
-            .filter(Boolean);
+            .filter(Boolean)
+            .sort((a, b) => b.details.type - a.details.type); // Put creatures first
 
         return {
             ...card,
             name: titleFromCard(oracle.map((o) => o.details)),
-            images: oracle,
+            oracle,
         };
     });
 }

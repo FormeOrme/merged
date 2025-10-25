@@ -1,10 +1,12 @@
 <div class="commander-card">
     <a href="/commander/{{commander_name}}">
-        <p class="commander-image">{{{getCardSvg images}}}</p>
+        <p class="commander-image">{{{getCardSvg oracle}}}</p>
         <h3 class="commander-title">
             <span class="name">{{name.name}}</span>
             <span class="title">{{name.title}}</span>
         </h3>
+        {{#if deck_count}}
         <p class="commander-deck-count">Decks: {{deck_count}}</p>
+        {{/if}}
     </a>
 </div>
