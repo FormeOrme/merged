@@ -2,24 +2,24 @@ import express from "express";
 import CommanderController from "../controllers/commanderController.js";
 import { groupCardsIntoSections, prepareCommanders } from "../utils/card-grouping.js";
 import { ALL_COLORS } from "../utils/color.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const router = express.Router();
 
-router.get("/:name", async (req, res, next) => {
-    const { name: deckCommanders } = req.params;
+router.get(
+    "/:name",
+    asyncHandler(async (req, res) => {
+        const { name: deckCommanders } = req.params;
 
-    const { list, cards } = await CommanderController.getDataForCommanderName(deckCommanders);
+        const { list, cards } = await CommanderController.getDataForCommanderName(deckCommanders);
 
-    const count = list.map((cmd) => ({ ...cmd, commander_name: cmd.card_id }));
+        const count = list.map((cmd) => ({ ...cmd, commander_name: cmd.card_id }));
 
-    const sections = groupCardsIntoSections(cards);
-    const commanders = prepareCommanders(list, count);
+        const sections = groupCardsIntoSections(cards);
+        const commanders = prepareCommanders(list, count);
 
-    try {
         res.render("commanders", { sections, commanders, colors: ALL_COLORS });
-    } catch (error) {
-        next(error);
-    }
-});
+    }),
+);
 
 export default router;

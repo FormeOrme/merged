@@ -61,37 +61,41 @@ export default class CardQueries {
                 o.*
             FROM ranked_cards rc, total_decks td
             JOIN oracle o ON rc.card_id = o.card_id
-            WHERE rc.rn <= $limit
+            WHERE rc.rn <= :limit
             ORDER BY rc.rn;
         `;
     }
 
     static async getAllCards(limit) {
         const query = this.#getCardsQuery("");
-        const values = { $limit: limit };
+        const values = { ":limit": limit };
         return await database.all(query, values);
     }
 
     static async getCardsByCommanderColor(color, limit) {
-        const query = this.#getCardsQuery("WHERE color = $color");
-        const values = { $color: color, $limit: limit };
+        const query = this.#getCardsQuery("WHERE color = :color");
+        const values = { ":color": color, ":limit": limit };
         return await database.all(query, values);
     }
 
     static async getCardsByCommanderName(name, limit) {
-        const query = this.#getCardsQuery("WHERE commander_name = $name");
-        const values = { $name: name, $limit: limit };
+        const query = this.#getCardsQuery("WHERE commander_name = :name");
+        const values = { ":name": name, ":limit": limit };
         return await database.all(query, values);
     }
 
     static async getCommandersByCommanderName(name) {
         const names = name.split("__");
+        const placeholders = names.map((_, i) => `:name${i}`).join(",");
         const query = `
             SELECT *
             FROM oracle
-            WHERE card_id IN (${names.map(() => "?").join(",")})
+            WHERE card_id IN (${placeholders})
         `;
-        const values = [...names];
+        const values = {};
+        names.forEach((n, i) => {
+            values[`:name${i}`] = n;
+        });
         return await database.get(query, values);
     }
 
@@ -100,7 +104,7 @@ export default class CardQueries {
             commander_decks AS (
                 SELECT deck_id, color
                 FROM commander_groups
-                WHERE commander_name = $name
+                WHERE commander_name = :name
             ),
             commander_color AS (
                 SELECT color
@@ -111,7 +115,7 @@ export default class CardQueries {
                 SELECT deck_id
                 FROM commander_groups, commander_color
                 WHERE commander_groups.color = commander_color.color
-                AND commander_groups.commander_name != $name
+                AND commander_groups.commander_name != :name
             ),
             card_counts AS (
                 SELECT
@@ -173,10 +177,10 @@ export default class CardQueries {
                 o.*
             FROM sorted_data sd
             JOIN oracle o ON sd.card_id = o.card_id
-            WHERE sd.rank <= $limit
+            WHERE sd.rank <= :limit
             ORDER BY sd.sinergy DESC, sd.card_id ASC
         `;
-        const values = { $name: name, $limit: limit };
+        const values = { ":name": name, ":limit": limit };
         return await database.all(query, values);
     }
 }

@@ -3,21 +3,24 @@ import ColorIdentityController from "../controllers/colorIdentityController.js";
 import { getIdentityName } from "../utils/color.js";
 import { groupCardsIntoSections, prepareCommanders } from "../utils/card-grouping.js";
 import { ALL_COLORS } from "../utils/color.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const router = express.Router();
 
-router.get("/:ci", async (req, res, next) => {
-    const { ci } = req.params;
+router.get(
+    "/:ci",
+    asyncHandler(async (req, res) => {
+        const { ci } = req.params;
 
-    if (!isValid(ci)) {
-        throw new Error("Invalid color identity");
-    }
+        if (!isValid(ci)) {
+            const error = new Error("Invalid color identity");
+            error.statusCode = 400;
+            throw error;
+        }
 
-    try {
         const { list, count, cards } = await ColorIdentityController.getDataForColorIdentity(ci);
 
         const commanders = prepareCommanders(list, count);
-
         const sections = groupCardsIntoSections(cards);
 
         res.render("ci", {
@@ -27,10 +30,8 @@ router.get("/:ci", async (req, res, next) => {
             selectedCode: ci.toUpperCase(),
             colors: ALL_COLORS,
         });
-    } catch (error) {
-        next(error);
-    }
-});
+    }),
+);
 
 function isValid(ci) {
     const color = ci.toUpperCase();

@@ -1,19 +1,28 @@
 import sqlite3 from "sqlite3";
 import path from "path";
 import { fileURLToPath } from "url";
-import {
-    EXCLUDED_DECKS,
-    TOURNAMENT_LEVELS,
-    EXCLUDE_PLACEHOLDERS,
-    DATE_FROM,
-} from "../../config/database.config.js";
 
 // ES modules dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Database path
-const dbPath = path.join(__dirname, "../../data/scrape_data_dc.db");
+// Extract environment variables with destructuring
+const {
+    DATABASE_PATH,
+    DATE_FROM = "2025-09-19",
+    TOURNAMENT_LEVELS = "P,M,C,R",
+    EXCLUDED_DECKS = "686777,714327,691341",
+    EXCLUDE_PLACEHOLDERS = "%Rareless%",
+} = process.env;
+
+// Parse configuration values
+const dbPath = DATABASE_PATH
+    ? path.resolve(DATABASE_PATH)
+    : path.join(__dirname, "../../data/scrape_data_dc.db");
+
+const tournamentLevels = TOURNAMENT_LEVELS.split(",").map((level) => level.trim());
+const excludedDecks = EXCLUDED_DECKS.split(",").map((id) => parseInt(id.trim(), 10));
+const excludePlaceholders = EXCLUDE_PLACEHOLDERS.split(",").map((ph) => ph.trim());
 
 class Database {
     constructor() {
@@ -250,9 +259,9 @@ class Database {
                     ON d.event_id = e.event_id
                 WHERE 1=1
                     AND e.date >= ${Math.floor(new Date(DATE_FROM).getTime() / 1000)}
-                    AND e.level in (${TOURNAMENT_LEVELS.map((l) => `'${l[0]}'`).join(", ")})   
-                    ${EXCLUDED_DECKS.map((id) => `AND dc.deck_id != ${id}`).join(" ")}
-                    ${EXCLUDE_PLACEHOLDERS.map((ph) => `AND e.name NOT LIKE '${ph}'`).join(" ")}
+                    AND e.level in (${tournamentLevels.map((l) => `'${l}'`).join(", ")})   
+                    ${excludedDecks.map((id) => `AND dc.deck_id != ${id}`).join(" ")}
+                    ${excludePlaceholders.map((ph) => `AND e.name NOT LIKE '${ph}'`).join(" ")}
                 GROUP BY dc.deck_id;
         `);
     }

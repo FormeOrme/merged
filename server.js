@@ -45,14 +45,14 @@ app.use("/ci", ciRoutes);
 import commanderRoutes from "./src/routes/commanderRouter.js";
 app.use("/commander", commanderRoutes);
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-    console.error("Error stack:", err.stack);
-    res.status(500).json({
-        error: "Something went wrong!",
-        message: err.message,
-    });
-});
+// Import error handling middleware
+import { errorHandler, notFoundHandler } from "./src/middleware/errorHandler.js";
+
+// 404 handler - must be after all routes
+app.use(notFoundHandler);
+
+// Error handling middleware - must be last
+app.use(errorHandler);
 
 app.listen(port, () => {
     console.log("🚀 Server is up on port " + port);

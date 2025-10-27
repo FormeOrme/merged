@@ -35,7 +35,7 @@ export default class CommanderQueries {
                 FROM commander_groups cg
                 JOIN cards c 
                     ON cg.deck_id = c.deck_id
-                WHERE color = $1
+                WHERE color = :color
                     AND side > 0
             )
 
@@ -44,7 +44,7 @@ export default class CommanderQueries {
                 JOIN commanders cmd
                     ON o.card_id = cmd.card_id
             ;`;
-        const values = [colorNumber];
+        const values = { ":color": colorNumber };
         return await database.all(query, values);
     }
 
@@ -54,10 +54,10 @@ export default class CommanderQueries {
                 commander_name,
                 COUNT(*) as deck_count
             FROM commander_groups
-            WHERE color = $1
+            WHERE color = :color
             GROUP BY commander_name
             ORDER BY deck_count DESC;`;
-        const values = [colorNumber];
+        const values = { ":color": colorNumber };
         const result = await database.all(query, values);
         return result || [];
     }
@@ -70,7 +70,7 @@ export default class CommanderQueries {
                 FROM commander_groups cg
                 JOIN cards c 
                     ON cg.deck_id = c.deck_id
-                WHERE commander_name = $name
+                WHERE commander_name = :name
                     AND side > 0
             )
 
@@ -79,7 +79,7 @@ export default class CommanderQueries {
                 JOIN commanders cmd
                     ON o.card_id = cmd.card_id
             ;`;
-        const values = { $name: name };
+        const values = { ":name": name };
         return await database.all(query, values);
     }
 
@@ -89,10 +89,10 @@ export default class CommanderQueries {
                 commander_name,
                 COUNT(*) as deck_count
             FROM commander_groups
-            WHERE commander_name = $name
+            WHERE commander_name = :name
             GROUP BY commander_name
             ORDER BY deck_count DESC;`;
-        const values = { $name: name };
+        const values = { ":name": name };
         const result = await database.all(query, values);
         return result || [];
     }
