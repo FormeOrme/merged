@@ -19,14 +19,22 @@
     backdrop-filter: blur(10px);
 }
 .card-card.non-arena {
-    background: var(--bg-secondary);
+    --stripe-color1: var(--bg-secondary);
+    --stripe-color2: var(--surface);
+    background: repeating-linear-gradient(
+        135deg,
+        var(--stripe-color1),
+        var(--stripe-color1) 10px,
+        var(--stripe-color2) 10px,
+        var(--stripe-color2) 20px
+    );
+    transition: background 0.2s ease;
 }
 .card-card.active {
     box-shadow: var(--shadow-lg);
     transform: scale(2);
     z-index: 10;
     background: transparent;
-    /* blur background */
 }
 .card-card a {
     text-decoration: none;
@@ -35,6 +43,10 @@
 
 .card-card:hover .card-info {
     opacity: 0;
+}
+
+.card-card.non-arena:hover {
+    --stripe-color1: var(--secondary-color);
 }
 
 .card-info {

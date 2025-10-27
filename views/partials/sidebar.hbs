@@ -11,9 +11,13 @@
     <div class="colors-container">
         {{#each colors}}
         <a href="/ci/{{this.code}}" class="color-link {{#if (eq this.code ../selectedCode)}}selected{{/if}}"
-            title="{{this.name}}">
+            title="{{this.name}}: {{this.commanderCount}} different commanders, {{this.deckCount}} total decks">
             <span class="color-icon">
                 {{{getColorSvg this.code}}}
+            </span>
+            <span class="deck-count">
+                <span class="commander-count">{{this.commanderCount}}</span>
+                <span class="total-count">{{this.deckCount}}</span>
             </span>
         </a>
         {{/each}}

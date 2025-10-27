@@ -96,4 +96,16 @@ export default class CommanderQueries {
         const result = await database.all(query, values);
         return result || [];
     }
+
+    static async getDeckCountsByColor() {
+        const query = `
+            SELECT 
+                color, 
+                COUNT(*) as deck_count,
+                COUNT(DISTINCT commander_name) as commander_count
+            FROM commander_groups
+            GROUP BY color
+            ORDER BY color;`;
+        return await database.all(query);
+    }
 }

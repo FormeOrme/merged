@@ -1,5 +1,7 @@
 import { getImgUrl, SECTION_MAPPINGS } from "./hbs-helpers.js";
 import { titleFromCard } from "./strings.js";
+import { getColorNumber } from "./bitmask.js";
+import { ALL_COLORS } from "./color.js";
 
 // prettier-ignore
 const TYPE_ORDER = [
@@ -71,4 +73,21 @@ export function prepareCommanders(list, count) {
             oracle,
         };
     });
+}
+
+export function prepareColorsWithCounts(deckCounts) {
+    // Create a map of color number to deck count and commander count
+    const deckCountMap = {};
+    const commanderCountMap = {};
+    deckCounts.forEach(({ color, deck_count, commander_count }) => {
+        deckCountMap[color] = deck_count;
+        commanderCountMap[color] = commander_count;
+    });
+
+    // Add deck counts to colors and filter out colors with no decks
+    return ALL_COLORS.map((color) => ({
+        ...color,
+        deckCount: deckCountMap[getColorNumber(color.code)] || 0,
+        commanderCount: commanderCountMap[getColorNumber(color.code)] || 0,
+    })).filter((color) => color.deckCount > 0);
 }

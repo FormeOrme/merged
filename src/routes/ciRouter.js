@@ -1,8 +1,11 @@
 import express from "express";
 import ColorIdentityController from "../controllers/colorIdentityController.js";
 import { getIdentityName } from "../utils/color.js";
-import { groupCardsIntoSections, prepareCommanders } from "../utils/card-grouping.js";
-import { ALL_COLORS } from "../utils/color.js";
+import {
+    groupCardsIntoSections,
+    prepareCommanders,
+    prepareColorsWithCounts,
+} from "../utils/card-grouping.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const router = express.Router();
@@ -18,17 +21,19 @@ router.get(
             throw error;
         }
 
-        const { list, count, cards } = await ColorIdentityController.getDataForColorIdentity(ci);
+        const { list, count, cards, deckCounts } =
+            await ColorIdentityController.getDataForColorIdentity(ci);
 
         const commanders = prepareCommanders(list, count);
         const sections = groupCardsIntoSections(cards);
+        const colors = prepareColorsWithCounts(deckCounts);
 
         res.render("ci", {
             identity: getIdentityName(ci),
             commanders,
             sections,
             selectedCode: ci.toUpperCase(),
-            colors: ALL_COLORS,
+            colors,
         });
     }),
 );
